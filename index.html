@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Space Shooter</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- MAIN MENU -->
+  <div id="main-menu" class="screen active">
+    <div class="menu-bg"></div>
+    <div class="menu-content">
+      <div class="logo">
+        <span class="logo-space">SPACE</span>
+        <span class="logo-shooter">SHOOTER</span>
+      </div>
+      <p class="tagline">Defend the galaxy. Collect stars. Become legend.</p>
+      <button class="btn-primary" onclick="startGame()">▶ PLAY</button>
+      <div class="menu-stats">
+        <div class="stat-item"><span class="stat-label">HIGH SCORE</span><span id="menu-high-score" class="stat-value">0</span></div>
+        <div class="stat-item"><span class="stat-label">COINS</span><span id="menu-coins" class="stat-value">0</span></div>
+      </div>
+      <div class="menu-tips">
+        <p>🚀 WASD / Arrows to move &nbsp;|&nbsp; Space to shoot &nbsp;|&nbsp; Z for portal</p>
+        <p style="margin-top:6px;font-size:.8rem">🔊 Music &amp; SFX included &nbsp;|&nbsp; M to mute &nbsp;|&nbsp; P to pause</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- GAME SCREEN -->
+  <div id="game-screen" class="screen">
+    <div id="ui-left" class="ui-panel">
+      <div class="ui-logo">
+        <span class="logo-space">SPACE</span>
+        <span class="logo-shooter">SHOOTER</span>
+      </div>
+      <div class="ui-stat"><div class="ui-label">SCORE</div><div id="score-display" class="ui-value highlight">0</div></div>
+      <div class="ui-stat"><div class="ui-label">HIGH SCORE</div><div id="hi-score-display" class="ui-value">0</div></div>
+      <div class="ui-stat"><div class="ui-label">LIVES</div><div id="lives-display" class="ui-value lives">❤️ ❤️ ❤️</div></div>
+      <div class="ui-stat"><div class="ui-label">MULTIPLIER</div><div id="mult-display" class="ui-value multiplier">x1</div></div>
+      <div class="ui-stat"><div class="ui-label">COINS</div><div id="coins-display" class="ui-value coins">🪙 0</div></div>
+      <div class="ui-stat">
+        <div class="ui-label">LEVEL</div>
+        <div id="level-display" class="ui-value">1 – EARTH PRIME</div>
+      </div>
+      <div class="ui-divider"></div>
+      <div class="ui-label">WEAPON</div>
+      <div id="weapon-display" class="weapon-badge">LASER CANNON</div>
+      <div class="ui-label">CHARGE</div>
+      <div class="charge-bar-wrap"><div id="charge-bar" class="charge-bar" style="width:0%"></div></div>
+      <div id="charge-text" class="ui-value small">0 / 100</div>
+      <div class="ui-label" style="margin-top:10px">POWER</div>
+      <div class="charge-bar-wrap"><div id="power-bar" class="power-bar" style="width:100%"></div></div>
+    </div>
+
+    <div id="canvas-wrap">
+      <div id="level-banner" class="level-banner hidden"></div>
+      <canvas id="gameCanvas"></canvas>
+      <div id="pause-overlay" class="pause-overlay hidden">
+        <div class="pause-box">
+          <h2>⏸ PAUSED</h2>
+          <button class="btn-primary" onclick="togglePause()">RESUME</button>
+          <button class="btn-secondary" onclick="quitToMenu()">QUIT</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="ui-right" class="ui-panel">
+      <div class="ui-section-title">UNIVERSE PORTALS</div>
+      <div id="portals-list" class="portals-list"></div>
+      <div class="ui-divider"></div>
+      <div class="ui-section-title">WEAPON UPGRADE</div>
+      <div class="weapon-upgrade-box">
+        <div class="weapon-icon">🔫</div>
+        <div class="weapon-info">
+          <div id="wu-name" class="wu-name">LASER CANNON</div>
+          <div id="wu-level" class="wu-level">Lvl 1</div>
+          <div id="wu-desc" class="wu-desc">Fast single shots.</div>
+          <div class="stat-bars">
+            <div class="stat-bar-row"><span>DMG</span><div class="bar-track"><div id="bar-dmg" class="bar-fill" style="width:30%"></div></div></div>
+            <div class="stat-bar-row"><span>RATE</span><div class="bar-track"><div id="bar-rate" class="bar-fill" style="width:60%"></div></div></div>
+            <div class="stat-bar-row"><span>SPREAD</span><div class="bar-track"><div id="bar-spread" class="bar-fill" style="width:20%"></div></div></div>
+          </div>
+        </div>
+      </div>
+      <button id="upgrade-btn" class="btn-upgrade" onclick="upgradeWeapon()">UPGRADE <span class="coin-icon">🪙</span> <span id="upgrade-cost">500</span></button>
+      <div class="ui-divider"></div>
+      <div class="ui-section-title">TIPS</div>
+      <ul class="tips-list" id="tips-list">
+        <li>⬥ Collect power-ups to enhance your ship.</li>
+        <li>⬥ Upgrade weapons between waves.</li>
+        <li>⬥ Build charge to open portals.</li>
+        <li>⬥ Defeat boss at end of each level.</li>
+        <li>⬥ Explore for bonus coins.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- GAME OVER -->
+  <div id="game-over-screen" class="screen">
+    <div class="menu-bg"></div>
+    <div class="menu-content">
+      <h1 class="game-over-title">GAME OVER</h1>
+      <div class="go-stats">
+        <div class="go-stat"><span>SCORE</span><span id="go-score">0</span></div>
+        <div class="go-stat"><span>HIGH SCORE</span><span id="go-hi">0</span></div>
+        <div class="go-stat"><span>COINS EARNED</span><span id="go-coins">0</span></div>
+        <div class="go-stat"><span>LEVEL REACHED</span><span id="go-level">1</span></div>
+      </div>
+      <button class="btn-primary" onclick="startGame()">▶ PLAY AGAIN</button>
+      <button class="btn-secondary" onclick="quitToMenu()">MAIN MENU</button>
+    </div>
+  </div>
+
+  <button id="pause-btn" onclick="togglePause()" title="Pause (P)">⏸</button>
+  <button id="mute-btn" onclick="toggleMute()" title="Mute (M)">🔊</button>
+
+  <script src="game.js"></script>
+</body>
+</html>
